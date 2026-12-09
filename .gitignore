@@ -1,0 +1,22 @@
+# Reference project (study material, not part of our repo)
+CloudOps-Sentinel-Copilot-main/
+
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Python / Jupyter
+venv/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Secrets & local data
+.env
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Notebooks are for personal use only
+*.ipynb
