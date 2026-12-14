@@ -9,6 +9,12 @@ load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
 
 class Settings(BaseModel):
+    # Which provider to use (change in .env, no code edits needed)
+    #   LLM_PROVIDER:       groq | openai
+    #   EMBEDDING_PROVIDER: gemini | openai
+    llm_provider: str = os.getenv("LLM_PROVIDER", "groq").lower()
+    embedding_provider: str = os.getenv("EMBEDDING_PROVIDER", "gemini").lower()
+
     # OpenAI
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-5-mini")

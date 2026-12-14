@@ -8,13 +8,24 @@ from src.config import get_settings
 @lru_cache
 def get_embeddings():
     s = get_settings()
-    if not s.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is not configured")
-    return OpenAIEmbeddings(
-        api_key=s.openai_api_key,
-        model=s.embedding_model,
-        dimensions=s.embedding_dimension,
-    )
+    if s.embedding_provider == "gemini":
+        if not s.gemini_api_key:
+            raise RuntimeError("GEMINI_API_KEY is not configured")
+        from langchain_google_genai import GoogleGenerativeAIEmbeddings
+        return GoogleGenerativeAIEmbeddings(
+            google_api_key=s.gemini_api_key,
+            model=f"models/{s.gemini_model}",
+            output_dimensionality=s.embedding_dimension,
+        )
+    if s.embedding_provider == "openai":
+        if not s.openai_api_key:
+            raise RuntimeError("OPENAI_API_KEY is not configured")
+        return OpenAIEmbeddings(
+            api_key=s.openai_api_key,
+            model=s.embedding_model,
+            dimensions=s.embedding_dimension,
+        )
+    raise RuntimeError(f"Unknown EMBEDDING_PROVIDER: {s.embedding_provider} (use gemini or openai)")
 
 
 

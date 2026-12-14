@@ -10,15 +10,21 @@ DOCUMENTS_DIR = ROOT / "documents"
 def main():
     s = get_settings()
 
-    if not s.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is missing. Add it to your .env file.")
+    key_for = {"gemini": ("GEMINI_API_KEY", s.gemini_api_key), "openai": ("OPENAI_API_KEY", s.openai_api_key)}
+    if s.embedding_provider not in key_for:
+        raise RuntimeError(f"Unknown EMBEDDING_PROVIDER '{s.embedding_provider}' (use gemini or openai).")
+    key_name, key_value = key_for[s.embedding_provider]
+    if not key_value:
+        raise RuntimeError(f"{key_name} is missing. Add it to your .env file.")
     if not s.pinecone_api_key:
         raise RuntimeError("PINECONE_API_KEY is missing. Add it to your .env file.")
 
     print("=" * 68)
     print("CloudOps Sentinel - Pinecone Knowledge Base Ingestion")
     print("=" * 68)
-    print(f"OpenAI embedding model : {s.embedding_model}")
+    model_name = s.gemini_model if s.embedding_provider == "gemini" else s.embedding_model
+    print(f"Embedding provider     : {s.embedding_provider}")
+    print(f"Embedding model        : {model_name}")
     print(f"Embedding dimension    : {s.embedding_dimension}")
     print(f"Pinecone index         : {s.pinecone_index_name}")
     print(f"Pinecone namespace     : {s.pinecone_namespace}")
