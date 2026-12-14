@@ -1,5 +1,4 @@
 import logging
-import shutil
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -21,6 +20,7 @@ logger = logging.getLogger("cloudops-sentinel")
 ROOT = Path(__file__).resolve().parent
 UPLOADS = ROOT / "uploads"
 UPLOADS.mkdir(exist_ok=True)
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 app = FastAPI(
     title="CloudOps Sentinel — Self-RAG Copilot",
@@ -65,8 +65,15 @@ async def upload(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Supported: PDF, TXT, MD, DOCX")
     safe_name = Path(file.filename).name   # strips any folder parts (path-traversal safe)
     target = UPLOADS / safe_name
+    written = 0
     with target.open("wb") as f:
-        shutil.copyfileobj(file.file, f)
+        while chunk := await file.read(1024 * 1024):
+            written += len(chunk)
+            if written > MAX_UPLOAD_BYTES:
+                f.close()
+                target.unlink(missing_ok=True)
+                raise HTTPException(status_code=413, detail="File too large (max 20 MB)")
+            f.write(chunk)
     try:
         count = await run_in_threadpool(ingest_file, target)
         return UploadResponse(filename=safe_name, chunks_indexed=count, namespace=namespace())
